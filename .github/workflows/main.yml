@@ -28,12 +28,19 @@ jobs:
           java-version: '17'
 
       - name: Build Debug APK with Fresh Wash Logo
-        working-directory: 02_Development
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          BUILD_SCRIPT="$(find . -path "*/02_Development/build-apk.sh" -print -quit)"
+          echo "Found build script: $BUILD_SCRIPT"
+          if [ -z "$BUILD_SCRIPT" ]; then
+            echo "ERROR: Could not find 02_Development/build-apk.sh"
+            find . -maxdepth 4 -type d
+            exit 1
+          fi
+          cd "$(dirname "$BUILD_SCRIPT")"
           chmod +x build-apk.sh
           bash build-apk.sh
 
@@ -41,5 +48,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fresh-wash-debug-apk
-          path: 05_Android_Builds/fresh-wash-debug.apk
+          path: "**/05_Android_Builds/fresh-wash-debug.apk"
           retention-days: 30
