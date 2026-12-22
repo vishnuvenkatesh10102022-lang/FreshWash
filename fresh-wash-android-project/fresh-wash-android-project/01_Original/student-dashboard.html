@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Student Dashboard — Hostel Laundry Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bubbles" aria-hidden="true">
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <span class="bubble b4"></span><span class="bubble b5"></span><span class="bubble b6"></span>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden" aria-live="polite">
+    <div class="loading-card">
+      <svg viewBox="0 0 140 155" width="128" height="142" fill="none">
+        <rect x="14" y="10" width="112" height="134" rx="22" fill="#e0f2fe" stroke="#38bdf8" stroke-width="4" />
+        <rect x="24" y="18" width="92" height="22" rx="8" fill="#0284c7" />
+        <circle cx="70" cy="92" r="38" fill="#0369a1" stroke="#7dd3fc" stroke-width="4" />
+        <g class="drum-spin">
+          <circle cx="70" cy="92" r="30" fill="#0284c7" />
+          <path d="M52 84 C58 76, 66 96, 74 86 C80 78, 86 92, 88 96" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M54 102 C62 110, 72 94, 84 104" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" />
+        </g>
+      </svg>
+      <div id="loadingStepText" class="loading-step-text">Loading...</div>
+      <div class="loading-progress-track"><div id="loadingProgressBar" class="loading-progress-bar"></div></div>
+      <div class="loading-subtip">Smart Hostel Laundry Management • Blue Care System</div>
+    </div>
+  </div>
+
+  <main class="app-shell has-bottom-nav">
+    <div class="portal-header">
+      <div>
+        <div class="portal-tag">Student Dashboard</div>
+        <h1 id="stuWelcomeHeading" class="page-heading">Welcome, Student 👋</h1>
+      </div>
+      <button type="button" class="chip-btn" data-stu-nav="profile">👤 Profile</button>
+    </div>
+
+    <!-- Tab: Home -->
+    <div id="stu-tab-home" class="tab-view active">
+      <div class="status-hero-card">
+        <div class="status-hero-top">
+          <span class="status-pill" id="stuDashStatus">No Active Laundry</span>
+          <span class="id-chip" id="stuDashLatestId">ID: —</span>
+        </div>
+        <div class="status-hero-body">
+          <div class="mini-washer">🫧</div>
+          <div>
+            <div class="status-hero-label">Current Laundry Status</div>
+            <div id="stuDashStatusSub" class="status-hero-sub">Submit dirty clothes to start tracking</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid-2">
+        <div class="stat-card">
+          <div class="stat-label">Room Number</div>
+          <div id="stuDashRoom" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Clothes</div>
+          <div id="stuDashTotalClothes" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <h2 class="section-heading-light">Quick Actions</h2>
+      <div class="quick-grid">
+        <button type="button" class="quick-btn" data-stu-nav="submit"><span class="quick-emoji">🧺</span><span>Submit Laundry</span></button>
+        <button type="button" class="quick-btn" data-stu-nav="my-laundry"><span class="quick-emoji">📋</span><span>My Laundry</span></button>
+        <button type="button" class="quick-btn" data-stu-nav="history"><span class="quick-emoji">🕒</span><span>History</span></button>
+        <button type="button" class="quick-btn" data-stu-nav="profile"><span class="quick-emoji">👤</span><span>Profile</span></button>
+      </div>
+
+      <div class="info-card">
+        <h3 class="section-heading">Laundry Care Guide</h3>
+        <p class="body-copy">Empty pockets before submitting dirty clothes and tap <strong>I Collected My Clothes</strong> once your order is Ready to Deliver.</p>
+      </div>
+    </div>
+
+    <!-- Tab: Submit Laundry -->
+    <div id="stu-tab-submit" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Submit Dirty Clothes</h2>
+        <div class="auto-meta-box">
+          <div><strong>Student:</strong> <span id="subMetaName">—</span></div>
+          <div><strong>Room:</strong> <span id="subMetaRoom">—</span></div>
+          <div><strong>Hostel:</strong> <span id="subMetaHostel">—</span></div>
+        </div>
+
+        <form id="submitLaundryForm" novalidate>
+          <div class="qty-grid">
+            <div class="form-group">
+              <label for="qtyShirts" class="form-label">Shirts</label>
+              <input id="qtyShirts" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group">
+              <label for="qtyPants" class="form-label">Pants</label>
+              <input id="qtyPants" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group">
+              <label for="qtyTshirts" class="form-label">T-Shirts</label>
+              <input id="qtyTshirts" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group">
+              <label for="qtyShorts" class="form-label">Shorts</label>
+              <input id="qtyShorts" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group qty-span-2">
+              <label for="qtyOther" class="form-label">Other Clothes</label>
+              <input id="qtyOther" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+          </div>
+
+          <div class="total-clothes-banner">
+            <span>Total Clothes</span>
+            <strong id="calcTotalClothes" class="total-clothes-num">0</strong>
+          </div>
+
+          <div id="submitLaundryError" class="feedback-msg error hidden"></div>
+          <div id="submitLaundrySuccess" class="feedback-msg success hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Dirty Clothes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tab: My Laundry -->
+    <div id="stu-tab-my-laundry" class="tab-view">
+      <div id="myLaundryContainer"></div>
+    </div>
+
+    <!-- Tab: History -->
+    <div id="stu-tab-history" class="tab-view">
+      <h2 class="section-heading-light">My Laundry History</h2>
+      <div id="stuHistoryContainer"></div>
+    </div>
+
+    <!-- Tab: Profile -->
+    <div id="stu-tab-profile" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Student Profile</h2>
+        <div class="profile-rows">
+          <div class="profile-row"><span>Student Name</span><strong id="stuProfName">—</strong></div>
+          <div class="profile-row"><span>Room Number</span><strong id="stuProfRoom">—</strong></div>
+          <div class="profile-row"><span>Hostel Name</span><strong id="stuProfHostel">—</strong></div>
+          <div class="profile-row"><span>📱 Laundry Staff Number</span><strong id="stuProfStaffMobile" class="readonly-val">Not Assigned Yet</strong></div>
+        </div>
+        <p class="helper-text">Laundry Staff Number is view-only and syncs automatically when staff updates your laundry.</p>
+      </div>
+
+      <div class="card-panel">
+        <h3 class="section-heading">🔐 Change Password</h3>
+        <form id="stuChangePassForm" novalidate>
+          <div class="form-group">
+            <label for="stuCurPass" class="form-label">Current Password</label>
+            <input id="stuCurPass" type="text" class="form-input uppercase-pass" placeholder="Enter current password" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="stuNewPass" class="form-label">New Password</label>
+            <input id="stuNewPass" type="text" class="form-input uppercase-pass" placeholder="Enter new password" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="stuConfirmPass" class="form-label">Confirm New Password</label>
+            <input id="stuConfirmPass" type="text" class="form-input uppercase-pass" placeholder="Confirm new password" autocomplete="off" />
+          </div>
+          <div id="stuPassFeedback" class="feedback-msg hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+        </form>
+      </div>
+
+      <button type="button" class="btn btn-outline-light btn-block logout-btn">Logout</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Student Navigation">
+      <button type="button" class="nav-item active" data-stu-nav="home"><span>🏠</span><small>Home</small></button>
+      <button type="button" class="nav-item" data-stu-nav="submit"><span>🧺</span><small>Submit</small></button>
+      <button type="button" class="nav-item" data-stu-nav="my-laundry"><span>📋</span><small>My Laundry</small></button>
+      <button type="button" class="nav-item" data-stu-nav="history"><span>🕒</span><small>History</small></button>
+      <button type="button" class="nav-item" data-stu-nav="profile"><span>👤</span><small>Profile</small></button>
+    </nav>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    const session = readStore(STORAGE_KEYS.session, null);
+    if (!session || session.role !== "student") {
+      window.location.href = "student-login.html";
+    }
+
+    function switchStudentTab(tabName) {
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+      const view = document.getElementById("stu-tab-" + tabName);
+      if (view) view.classList.add("active");
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.stuNav === tabName));
+      renderStudentDashboard();
+    }
+
+    document.querySelectorAll("[data-stu-nav]").forEach((el) => {
+      el.addEventListener("click", () => switchStudentTab(el.dataset.stuNav));
+    });
+
+    function calcClothesTotal() {
+      const ids = ["qtyShirts", "qtyPants", "qtyTshirts", "qtyShorts", "qtyOther"];
+      const sum = ids.reduce((acc, id) => {
+        const n = parseInt(document.getElementById(id).value, 10);
+        return acc + (Number.isFinite(n) && n > 0 ? n : 0);
+      }, 0);
+      document.getElementById("calcTotalClothes").textContent = sum;
+      return sum;
+    }
+
+    ["qtyShirts", "qtyPants", "qtyTshirts", "qtyShorts", "qtyOther"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", calcClothesTotal);
+    });
+
+    function renderStudentDashboard() {
+      const students = readStore(STORAGE_KEYS.students, {});
+      const student = students[session.studentKey];
+      if (!student) { window.location.href = "student-login.html"; return; }
+
+      const records = readStore(STORAGE_KEYS.records, []);
+      const staffMap = readStore(STORAGE_KEYS.staff, {});
+      const myRecs = records.filter((r) => r.room === student.room && r.hostelName.toLowerCase() === student.hostelName.toLowerCase());
+      const latest = myRecs[myRecs.length - 1] || null;
+
+      let staffMobile = "Not Assigned Yet";
+      for (let i = myRecs.length - 1; i >= 0; i--) {
+        const r = myRecs[i];
+        if (r.assignedStaffKey && staffMap[r.assignedStaffKey]) { staffMobile = staffMap[r.assignedStaffKey].mobile; break; }
+        if (r.staffMobile && r.staffMobile !== "Pending") { staffMobile = r.staffMobile; break; }
+      }
+
+      document.getElementById("stuWelcomeHeading").textContent = `Welcome, ${student.name} 👋`;
+      document.getElementById("stuDashRoom").textContent = student.room;
+      document.getElementById("stuDashTotalClothes").textContent = latest ? latest.totalClothes : 0;
+      document.getElementById("stuDashLatestId").textContent = latest ? `ID: ${latest.id}` : "ID: —";
+      document.getElementById("stuDashStatus").textContent = latest ? latest.status : "No Active Laundry";
+      document.getElementById("stuDashStatusSub").textContent = latest
+        ? `${latest.date} • ${latest.time} • Staff: ${latest.assignedStaff}`
+        : "Submit dirty clothes to start tracking";
+
+      document.getElementById("subMetaName").textContent = student.name;
+      document.getElementById("subMetaRoom").textContent = student.room;
+      document.getElementById("subMetaHostel").textContent = student.hostelName;
+
+      document.getElementById("stuProfName").textContent = student.name;
+      document.getElementById("stuProfRoom").textContent = student.room;
+      document.getElementById("stuProfHostel").textContent = student.hostelName;
+      document.getElementById("stuProfStaffMobile").textContent = staffMobile;
+
+      const myWrap = document.getElementById("myLaundryContainer");
+      if (!latest) {
+        myWrap.innerHTML = `<div class="card-panel"><h2 class="section-heading">My Laundry</h2><p class="helper-text">No active laundry yet. Submit dirty clothes first.</p></div>`;
+      } else {
+        const idx = STATUS_SEQUENCE.indexOf(latest.status);
+        const stepsHtml = STATUS_SEQUENCE.map((st, i) => {
+          const cls = i === idx ? "current" : i < idx ? "done" : "";
+          const ic = i < idx ? "✓" : i === idx ? "🫧" : "•";
+          return `<div class="timeline-step ${cls}"><span>${ic}</span><span>${st}</span></div>`;
+        }).join("");
+        const canCollect = latest.status === "Ready to Deliver" && !latest.collected;
+        myWrap.innerHTML = `
+          <div class="card-panel">
+            <div class="record-top">
+              <span class="record-id">${latest.id}</span>
+              <span class="record-badge ${latest.collected ? "collected" : ""}">${latest.status}</span>
+            </div>
+            <div class="record-meta">
+              <div><strong>Room Number:</strong> ${latest.room}</div>
+              <div><strong>Total Clothes:</strong> ${latest.totalClothes}</div>
+              <div><strong>Date:</strong> ${latest.date} (${latest.time})</div>
+              <div><strong>Assigned Staff:</strong> ${latest.assignedStaff}</div>
+              <div><strong>Staff Mobile:</strong> ${staffMobile}</div>
+              ${latest.note ? `<div><strong>Staff Note:</strong> ${latest.note}</div>` : ""}
+            </div>
+            ${latest.photo ? `<div class="photo-preview-wrap"><img src="${latest.photo}" alt="Laundry photo" class="photo-preview" /></div>` : ""}
+            <div class="timeline-list">${stepsHtml}</div>
+            ${canCollect ? `<button type="button" id="confirmCollectBtn" class="btn btn-collect btn-block">✅ I Collected My Clothes</button>` : ""}
+          </div>`;
+
+        const cBtn = document.getElementById("confirmCollectBtn");
+        if (cBtn) {
+          cBtn.addEventListener("click", () => {
+            const all = readStore(STORAGE_KEYS.records, []);
+            const pos = all.findIndex((x) => x.id === latest.id);
+            if (pos !== -1) {
+              all[pos].status = "Collected";
+              all[pos].collected = true;
+              writeStore(STORAGE_KEYS.records, all);
+              showToast("✅ Marked as Collected!");
+              renderStudentDashboard();
+            }
+          });
+        }
+      }
+
+      const histWrap = document.getElementById("stuHistoryContainer");
+      histWrap.innerHTML = myRecs.length
+        ? [...myRecs].reverse().map((r) => `
+            <div class="record-card">
+              <div class="record-top">
+                <span class="record-id">${r.id}</span>
+                <span class="record-badge ${r.collected ? "collected" : ""}">${r.status}</span>
+              </div>
+              <div class="record-meta">
+                <div><strong>Date:</strong> ${r.date} • ${r.time}</div>
+                <div><strong>Total Clothes:</strong> ${r.totalClothes}</div>
+                <div><strong>Assigned Staff:</strong> ${r.assignedStaff} (${staffMobile})</div>
+              </div>
+            </div>`).join("")
+        : `<div class="card-panel"><p class="helper-text">No laundry history yet.</p></div>`;
+    }
+
+    document.getElementById("submitLaundryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const students = readStore(STORAGE_KEYS.students, {});
+      const student = students[session.studentKey];
+      const errEl = document.getElementById("submitLaundryError");
+      const okEl = document.getElementById("submitLaundrySuccess");
+      errEl.classList.add("hidden");
+      okEl.classList.add("hidden");
+
+      const shirts = Math.max(0, parseInt(document.getElementById("qtyShirts").value, 10) || 0);
+      const pants = Math.max(0, parseInt(document.getElementById("qtyPants").value, 10) || 0);
+      const tshirts = Math.max(0, parseInt(document.getElementById("qtyTshirts").value, 10) || 0);
+      const shorts = Math.max(0, parseInt(document.getElementById("qtyShorts").value, 10) || 0);
+      const other = Math.max(0, parseInt(document.getElementById("qtyOther").value, 10) || 0);
+      const totalClothes = shirts + pants + tshirts + shorts + other;
+
+      if (totalClothes <= 0) {
+        errEl.textContent = "Please enter at least 1 cloth item.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const laundryId = "HLT-" + Math.floor(100000 + Math.random() * 900000);
+      const staffMap = readStore(STORAGE_KEYS.staff, {});
+      const firstStaffKey = Object.keys(staffMap)[0] || null;
+      const firstStaff = firstStaffKey ? staffMap[firstStaffKey] : null;
+
+      const records = readStore(STORAGE_KEYS.records, []);
+      records.push({
+        id: laundryId,
+        studentKey: student.key,
+        studentName: student.name,
+        room: student.room,
+        hostelName: student.hostelName,
+        quantities: { shirts, pants, tshirts, shorts, other },
+        totalClothes,
+        date: dateStr,
+        time: timeStr,
+        assignedStaffKey: firstStaffKey,
+        assignedStaff: firstStaff ? firstStaff.name : "Assigned on Processing",
+        staffMobile: firstStaff ? firstStaff.mobile : "Pending",
+        status: "Dirty",
+        collected: false,
+        note: "",
+        photo: ""
+      });
+      writeStore(STORAGE_KEYS.records, records);
+
+      ["qtyShirts", "qtyPants", "qtyTshirts", "qtyShorts", "qtyOther"].forEach((id) => { document.getElementById(id).value = ""; });
+      calcClothesTotal();
+      okEl.textContent = `✅ Laundry Submitted Successfully • ID: ${laundryId}`;
+      okEl.classList.remove("hidden");
+      showToast(`✅ Submitted (${laundryId})`);
+      renderStudentDashboard();
+    });
+
+    document.getElementById("stuChangePassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cur = document.getElementById("stuCurPass").value.trim().toUpperCase();
+      const next = document.getElementById("stuNewPass").value.trim().toUpperCase();
+      const conf = document.getElementById("stuConfirmPass").value.trim().toUpperCase();
+      const fb = document.getElementById("stuPassFeedback");
+      fb.className = "feedback-msg hidden";
+
+      const students = readStore(STORAGE_KEYS.students, {});
+      const student = students[session.studentKey];
+      if (!cur || !next || !conf) {
+        fb.textContent = "All password fields are required.";
+        fb.classList.add("error"); fb.classList.remove("hidden"); return;
+      }
+      if (cur !== student.password) {
+        fb.textContent = "Current password is incorrect.";
+        fb.classList.add("error"); fb.classList.remove("hidden"); return;
+      }
+      if (next !== conf) {
+        fb.textContent = "New passwords do not match.";
+        fb.classList.add("error"); fb.classList.remove("hidden"); return;
+      }
+      student.password = next;
+      students[student.key] = student;
+      writeStore(STORAGE_KEYS.students, students);
+      document.getElementById("stuCurPass").value = "";
+      document.getElementById("stuNewPass").value = "";
+      document.getElementById("stuConfirmPass").value = "";
+      fb.textContent = "✅ Password updated successfully.";
+      fb.classList.add("success"); fb.classList.remove("hidden");
+      showToast("🔐 Password updated");
+    });
+
+    renderStudentDashboard();
+  </script>
+</body>
+</html>

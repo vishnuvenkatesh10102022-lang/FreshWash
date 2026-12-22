@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fresh Wash</string>
+    <string name="title_activity_main">Fresh Wash</string>
+    <string name="package_name">com.hindustan.freshwash</string>
+    <string name="custom_url_scheme">com.hindustan.freshwash</string>
+</resources>

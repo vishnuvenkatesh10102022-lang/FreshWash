@@ -1,0 +1,26 @@
+{
+  "appId": "com.hindustan.freshwash",
+  "appName": "Fresh Wash",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#061d40",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": true,
+      "backgroundColor": "#016aea",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#061d40"
+    }
+  }
+}

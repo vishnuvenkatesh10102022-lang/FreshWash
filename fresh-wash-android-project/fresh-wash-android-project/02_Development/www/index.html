@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fresh Wash — Hostel Laundry Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient-bubbles" aria-hidden="true">
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <span class="bubble b4"></span><span class="bubble b5"></span><span class="bubble b6"></span>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden" aria-live="polite">
+    <div class="loading-card">
+      <img src="assets/logo.png" alt="Fresh Wash Logo" class="loading-logo-img" />
+      <div id="loadingStepText" class="loading-step-text">Loading...</div>
+      <div class="loading-progress-track"><div id="loadingProgressBar" class="loading-progress-bar"></div></div>
+      <div class="loading-subtip">Smart Hostel Laundry Management • Blue Care System</div>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <div class="unified-login-hero">
+      <div class="hero-washer-wrap">
+        <img src="assets/logo.png" alt="Fresh Wash Logo" class="brand-logo-img" />
+        <span class="floating-shirt">👕</span>
+        <span class="floating-sock">🧦</span>
+      </div>
+      <h1 class="app-main-title">Fresh Wash</h1>
+      <p class="app-subtitle">Smart Hostel Laundry Management</p>
+    </div>
+
+    <!-- Single Unified Role Switcher with Smooth Transition -->
+    <div id="roleSwitcher" class="role-switcher" data-active-role="student" role="tablist" aria-label="Select Login Role">
+      <div class="role-switcher-slider" aria-hidden="true"></div>
+      <button type="button" class="role-switch-btn active" data-role="student" role="tab" aria-selected="true">
+        <span class="rs-icon">👨‍🎓</span>
+        <span>Student</span>
+      </button>
+      <button type="button" class="role-switch-btn" data-role="staff" role="tab" aria-selected="false">
+        <span class="rs-icon">👨‍💼</span>
+        <span>Staff</span>
+      </button>
+      <button type="button" class="role-switch-btn" data-role="admin" role="tab" aria-selected="false">
+        <span class="rs-icon">🏢</span>
+        <span>Admin</span>
+      </button>
+    </div>
+
+    <div class="auth-card login-panels-wrap">
+      <!-- STUDENT PANEL -->
+      <section id="panel-student" class="login-role-panel active" role="tabpanel">
+        <div class="role-form-badge">👨‍🎓 Student Portal</div>
+        <form id="studentLoginForm" novalidate>
+          <div class="form-group">
+            <label for="stuHostelName" class="form-label">Hostel Name</label>
+            <input type="text" id="stuHostelName" class="form-input" placeholder="Eg., CHOZHAN" required />
+          </div>
+          <div class="form-group">
+            <label for="stuName" class="form-label">Student Name</label>
+            <input type="text" id="stuName" class="form-input" placeholder="Enter your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="stuRoom" class="form-label">Room Number</label>
+            <input type="text" id="stuRoom" class="form-input" inputmode="numeric" placeholder="Digits only (e.g., 101)" required />
+          </div>
+          <div class="form-group">
+            <label for="stuPassword" class="form-label">Password (UPPERCASE)</label>
+            <input type="password" id="stuPassword" class="form-input uppercase-pass" placeholder="HOSTELNAME + ROOM" required />
+            <small class="helper-text">Default: HOSTELNAME + ROOM in uppercase (Eg., CHOZHAN101)</small>
+          </div>
+          <div id="studentLoginError" class="feedback-msg error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Login as Student →</button>
+        </form>
+      </section>
+
+      <!-- STAFF PANEL -->
+      <section id="panel-staff" class="login-role-panel" role="tabpanel">
+        <div class="role-form-badge">👨‍💼 Laundry Staff Portal</div>
+        <form id="staffLoginForm" novalidate>
+          <div class="form-group">
+            <label for="staffName" class="form-label">Staff Name</label>
+            <input type="text" id="staffName" class="form-input" placeholder="Enter staff name" required />
+          </div>
+          <div class="form-group">
+            <label for="staffMobile" class="form-label">Mobile Number (10 Digits)</label>
+            <input type="tel" id="staffMobile" class="form-input" inputmode="numeric" maxlength="10" placeholder="e.g., 9876543210" required />
+          </div>
+          <div class="form-group">
+            <label for="staffPassword" class="form-label">Password (UPPERCASE)</label>
+            <input type="password" id="staffPassword" class="form-input uppercase-pass" placeholder="STAFF123" required />
+            <small class="helper-text">Default staff password: <strong>STAFF123</strong></small>
+          </div>
+          <div id="staffLoginError" class="feedback-msg error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Login as Staff →</button>
+        </form>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section id="panel-admin" class="login-role-panel" role="tabpanel">
+        <div class="role-form-badge">🏢 Administration Portal</div>
+        <form id="adminLoginForm" novalidate>
+          <div class="form-group">
+            <label for="adminName" class="form-label">Admin Name</label>
+            <input type="text" id="adminName" class="form-input" placeholder="Enter admin name" required />
+          </div>
+          <div class="form-group">
+            <label for="adminMobile" class="form-label">Mobile Number (10 Digits)</label>
+            <input type="tel" id="adminMobile" class="form-input" inputmode="numeric" maxlength="10" placeholder="e.g., 9998887776" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword" class="form-label">Password (UPPERCASE)</label>
+            <input type="password" id="adminPassword" class="form-input uppercase-pass" placeholder="ADMIN123" required />
+            <small class="helper-text">Default admin password: <strong>ADMIN123</strong></small>
+          </div>
+          <div id="adminLoginError" class="feedback-msg error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Login as Admin →</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="tip-banner">
+      <span style="font-size:24px;">💧</span>
+      <div><strong>Unified Login:</strong> Switch smoothly between Student, Staff, and Admin above to access your portal.</div>
+    </div>
+  </main>
+
+  <script src="js/shared.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

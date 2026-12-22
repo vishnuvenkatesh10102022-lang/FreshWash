@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Student Login — Hostel Laundry Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bubbles" aria-hidden="true">
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <span class="bubble b4"></span><span class="bubble b5"></span><span class="bubble b6"></span>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden" aria-live="polite">
+    <div class="loading-card">
+      <svg viewBox="0 0 140 155" width="128" height="142" fill="none">
+        <rect x="14" y="10" width="112" height="134" rx="22" fill="#e0f2fe" stroke="#38bdf8" stroke-width="4" />
+        <rect x="24" y="18" width="92" height="22" rx="8" fill="#0284c7" />
+        <circle cx="70" cy="92" r="38" fill="#0369a1" stroke="#7dd3fc" stroke-width="4" />
+        <g class="drum-spin">
+          <circle cx="70" cy="92" r="30" fill="#0284c7" />
+          <path d="M52 84 C58 76, 66 96, 74 86 C80 78, 86 92, 88 96" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M54 102 C62 110, 72 94, 84 104" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" />
+        </g>
+      </svg>
+      <div id="loadingStepText" class="loading-step-text">Loading...</div>
+      <div class="loading-progress-track"><div id="loadingProgressBar" class="loading-progress-bar"></div></div>
+      <div class="loading-subtip">Smart Hostel Laundry Management • Blue Care System</div>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <div class="top-bar">
+      <a href="index.html" class="back-btn">← Back</a>
+      <span class="top-pill">Student Portal</span>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-badge-icon">👨‍🎓</div>
+        <h1 class="page-heading" style="color:#09254d;">Student Login</h1>
+        <p class="helper-text">Default password format: HOSTEL NAME + ROOM NUMBER (e.g., ABC Hostel + 205 → ABC205)</p>
+      </div>
+
+      <form id="studentLoginForm" novalidate>
+        <div class="form-group">
+          <label for="stuHostelName" class="form-label">Hostel Name</label>
+          <input id="stuHostelName" type="text" class="form-input" placeholder="ABC Hostel" autocomplete="organization" />
+          <span class="helper-text">Example: ABC Hostel</span>
+        </div>
+
+        <div class="form-group">
+          <label for="stuName" class="form-label">Student Name</label>
+          <input id="stuName" type="text" class="form-input" placeholder="Enter your name" autocomplete="name" />
+          <span class="helper-text">Example: Vishnu</span>
+        </div>
+
+        <div class="form-group">
+          <label for="stuRoom" class="form-label">Room Number</label>
+          <input id="stuRoom" type="text" inputmode="numeric" class="form-input" placeholder="Enter room number" />
+          <span class="helper-text">Example: 205</span>
+        </div>
+
+        <div class="form-group">
+          <label for="stuPassword" class="form-label">Student Password</label>
+          <input id="stuPassword" type="text" class="form-input uppercase-pass" placeholder="Enter your password" autocomplete="off" />
+          <span class="helper-text">Automatically converts to UPPERCASE (Example: ABC205)</span>
+        </div>
+
+        <div id="studentLoginError" class="feedback-msg error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Login to Student Dashboard →</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    document.getElementById("stuRoom").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "");
+    });
+
+    document.getElementById("studentLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const hostelName = document.getElementById("stuHostelName").value.trim();
+      const name = document.getElementById("stuName").value.trim();
+      const room = document.getElementById("stuRoom").value.trim();
+      const password = document.getElementById("stuPassword").value.trim().toUpperCase();
+      const errEl = document.getElementById("studentLoginError");
+      errEl.classList.add("hidden");
+
+      if (!hostelName || !name || !room || !password) {
+        errEl.textContent = "Please fill Hostel Name, Student Name, Room Number, and Password.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!/^\d+$/.test(room)) {
+        errEl.textContent = "Room Number must contain digits only.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const students = readStore(STORAGE_KEYS.students, {});
+      const key = `${hostelName.toLowerCase()}__${room}`;
+      const defaultPass = (hostelName.replace(/[^a-zA-Z0-9]/g, "") + room).toUpperCase();
+
+      let student = students[key];
+      if (!student) {
+        student = { key, name, room, hostelName, password: defaultPass };
+      } else {
+        student.name = name;
+        student.hostelName = hostelName;
+      }
+      students[key] = student;
+      writeStore(STORAGE_KEYS.students, students);
+
+      if (password !== student.password) {
+        errEl.textContent = "Invalid password. Use your saved password or default (HOSTELNAME + ROOM).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      writeStore(STORAGE_KEYS.session, { role: "student", studentKey: key });
+      runLoadingSequence(
+        ["Checking your laundry profile...", "Preparing your laundry dashboard...", "Welcome back!"],
+        () => { window.location.href = "student-dashboard.html"; }
+      );
+    });
+  </script>
+</body>
+</html>

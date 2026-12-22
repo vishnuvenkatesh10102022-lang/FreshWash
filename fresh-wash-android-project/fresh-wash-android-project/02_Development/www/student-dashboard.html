@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Student Dashboard — Hostel Laundry Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient-bubbles" aria-hidden="true">
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <span class="bubble b4"></span><span class="bubble b5"></span><span class="bubble b6"></span>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden" aria-live="polite">
+    <div class="loading-card">
+      <img src="assets/logo.png" alt="Fresh Wash Logo" class="loading-logo-img" />
+      <div id="loadingStepText" class="loading-step-text">Loading...</div>
+      <div class="loading-progress-track"><div id="loadingProgressBar" class="loading-progress-bar"></div></div>
+      <div class="loading-subtip">Smart Hostel Laundry Management • Blue Care System</div>
+    </div>
+  </div>
+
+  <main class="app-shell has-bottom-nav">
+    <div class="portal-header">
+      <div>
+        <div class="portal-tag">Student Dashboard</div>
+        <h1 id="stuWelcomeHeading" class="page-heading">Welcome, Student 👋</h1>
+      </div>
+      <button type="button" class="chip-btn" data-stu-nav="profile">👤 Profile</button>
+    </div>
+
+    <!-- Tab: Home -->
+    <div id="stu-tab-home" class="tab-view active">
+      <div class="status-hero-card">
+        <div class="status-hero-top">
+          <span class="status-pill" id="stuDashStatus">No Active Laundry</span>
+          <span class="id-chip" id="stuDashLatestId">ID: —</span>
+        </div>
+        <div class="status-hero-body">
+          <div class="mini-washer">🫧</div>
+          <div>
+            <div class="status-hero-label">Current Laundry Status</div>
+            <div id="stuDashStatusSub" class="status-hero-sub">Submit dirty clothes to start tracking</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid-2">
+        <div class="stat-card">
+          <div class="stat-label">Room Number</div>
+          <div id="stuDashRoom" class="stat-value">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Clothes</div>
+          <div id="stuDashTotalClothes" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <h2 class="section-heading-light">Quick Actions</h2>
+      <div class="quick-grid">
+        <button type="button" class="quick-btn" data-stu-nav="submit"><span class="quick-emoji">🧺</span><span>Submit Laundry</span></button>
+        <button type="button" class="quick-btn" data-stu-nav="my-laundry"><span class="quick-emoji">📋</span><span>My Laundry</span></button>
+        <button type="button" class="quick-btn" data-stu-nav="history"><span class="quick-emoji">🕒</span><span>History</span></button>
+        <button type="button" class="quick-btn" data-stu-nav="profile"><span class="quick-emoji">👤</span><span>Profile</span></button>
+      </div>
+
+      <div class="info-card">
+        <h3 class="section-heading">Laundry Care Guide</h3>
+        <p class="body-copy">Empty pockets before submitting dirty clothes and tap <strong>I Collected My Clothes</strong> once your order is Ready to Deliver.</p>
+      </div>
+    </div>
+
+    <!-- Tab: Submit Laundry -->
+    <div id="stu-tab-submit" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Submit Dirty Clothes</h2>
+        <div class="auto-meta-box">
+          <div><strong>Student:</strong> <span id="subMetaName">—</span></div>
+          <div><strong>Room:</strong> <span id="subMetaRoom">—</span></div>
+          <div><strong>Hostel:</strong> <span id="subMetaHostel">—</span></div>
+        </div>
+
+        <form id="submitLaundryForm" novalidate>
+          <div class="qty-grid">
+            <div class="form-group">
+              <label for="qtyShirts" class="form-label">Shirts</label>
+              <input id="qtyShirts" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group">
+              <label for="qtyPants" class="form-label">Pants</label>
+              <input id="qtyPants" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group">
+              <label for="qtyTshirts" class="form-label">T-Shirts</label>
+              <input id="qtyTshirts" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group">
+              <label for="qtyShorts" class="form-label">Shorts</label>
+              <input id="qtyShorts" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+            <div class="form-group qty-span-2">
+              <label for="qtyOther" class="form-label">Other Clothes</label>
+              <input id="qtyOther" type="number" min="0" inputmode="numeric" class="form-input" placeholder="Enter quantity" />
+            </div>
+          </div>
+
+          <div class="total-clothes-banner">
+            <span>Total Clothes</span>
+            <strong id="calcTotalClothes" class="total-clothes-num">0</strong>
+          </div>
+
+          <div id="submitLaundryError" class="feedback-msg error hidden"></div>
+          <div id="submitLaundrySuccess" class="feedback-msg success hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Dirty Clothes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tab: My Laundry -->
+    <div id="stu-tab-my-laundry" class="tab-view">
+      <div id="myLaundryContainer"></div>
+    </div>
+
+    <!-- Tab: History -->
+    <div id="stu-tab-history" class="tab-view">
+      <h2 class="section-heading-light">My Laundry History</h2>
+      <div id="stuHistoryContainer"></div>
+    </div>
+
+    <!-- Tab: Profile -->
+    <div id="stu-tab-profile" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Student Profile</h2>
+        <div class="profile-rows">
+          <div class="profile-row"><span>Student Name</span><strong id="stuProfName">—</strong></div>
+          <div class="profile-row"><span>Room Number</span><strong id="stuProfRoom">—</strong></div>
+          <div class="profile-row"><span>Hostel Name</span><strong id="stuProfHostel">—</strong></div>
+          <div class="profile-row"><span>📱 Laundry Staff Number</span><strong id="stuProfStaffMobile" class="readonly-val">Not Assigned Yet</strong></div>
+        </div>
+        <p class="helper-text">Laundry Staff Number is view-only and syncs automatically when staff updates your laundry.</p>
+      </div>
+
+      <div class="card-panel">
+        <h3 class="section-heading">🔐 Change Password</h3>
+        <form id="stuChangePassForm" novalidate>
+          <div class="form-group">
+            <label for="stuCurPass" class="form-label">Current Password</label>
+            <input id="stuCurPass" type="text" class="form-input uppercase-pass" placeholder="Enter current password" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="stuNewPass" class="form-label">New Password</label>
+            <input id="stuNewPass" type="text" class="form-input uppercase-pass" placeholder="Enter new password" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="stuConfirmPass" class="form-label">Confirm New Password</label>
+            <input id="stuConfirmPass" type="text" class="form-input uppercase-pass" placeholder="Confirm new password" autocomplete="off" />
+          </div>
+          <div id="stuPassFeedback" class="feedback-msg hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+        </form>
+      </div>
+
+      <button type="button" class="btn btn-outline-light btn-block logout-btn">Logout</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Student Navigation">
+      <button type="button" class="nav-item active" data-stu-nav="home"><span>🏠</span><small>Home</small></button>
+      <button type="button" class="nav-item" data-stu-nav="submit"><span>🧺</span><small>Submit</small></button>
+      <button type="button" class="nav-item" data-stu-nav="my-laundry"><span>📋</span><small>My Laundry</small></button>
+      <button type="button" class="nav-item" data-stu-nav="history"><span>🕒</span><small>History</small></button>
+      <button type="button" class="nav-item" data-stu-nav="profile"><span>👤</span><small>Profile</small></button>
+    </nav>
+  </main>
+
+  <script src="js/shared.js"></script>
+  <script src="js/student-dashboard.js"></script>
+</body>
+</html>

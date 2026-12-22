@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Administration Dashboard — Hostel Laundry Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient-bubbles" aria-hidden="true">
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <span class="bubble b4"></span><span class="bubble b5"></span><span class="bubble b6"></span>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden" aria-live="polite">
+    <div class="loading-card">
+      <img src="assets/logo.png" alt="Fresh Wash Logo" class="loading-logo-img" />
+      <div id="loadingStepText" class="loading-step-text">Loading...</div>
+      <div class="loading-progress-track"><div id="loadingProgressBar" class="loading-progress-bar"></div></div>
+      <div class="loading-subtip">Smart Hostel Laundry Management • Blue Care System</div>
+    </div>
+  </div>
+
+
+  <!-- Confirmation Modal (Admin Reset Data) -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-icon-warn">⚠️</div>
+      <h2 id="confirmTitle" class="modal-title">Reset All Stored Data?</h2>
+      <p class="modal-message">
+        This will permanently clear the saved students, staff accounts, laundry records, passwords, status history, reports, and other prototype data stored on this device.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelResetBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmResetBtn" class="btn btn-danger">Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-shell has-bottom-nav">
+    <div class="portal-header">
+      <div>
+        <div class="portal-tag">Administration Dashboard • View Only</div>
+        <h1 id="adminWelcomeHeading" class="page-heading">Welcome, Admin 👋</h1>
+      </div>
+      <button type="button" class="chip-btn" data-admin-nav="profile">👤 Profile</button>
+    </div>
+
+    <!-- Tab: Dashboard -->
+    <div id="admin-tab-dashboard" class="tab-view active">
+      <div class="stats-grid-2">
+        <div class="stat-card"><div class="stat-label">Total Requests</div><div id="admStatTotalReq" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Clothes</div><div id="admStatTotalClothes" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Dirty</div><div id="admStatDirty" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Washing</div><div id="admStatWashing" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Drying</div><div id="admStatDrying" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Ironing</div><div id="admStatIroning" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Ready to Deliver</div><div id="admStatReady" class="stat-value">0</div></div>
+        <div class="stat-card"><div class="stat-label">Collected</div><div id="admStatCollected" class="stat-value">0</div></div>
+      </div>
+
+      <div class="card-panel compact-banner">
+        <span>Total Registered Students</span>
+        <strong id="admStatStudents" class="stat-inline-big">0</strong>
+      </div>
+
+      <div class="info-card">
+        <h2 class="section-heading">Live Monitoring Notice</h2>
+        <p class="body-copy">Administration is view-only for laundry statuses while providing full search, monthly analytics, password management, and data reset controls.</p>
+      </div>
+    </div>
+
+    <!-- Tab: Search -->
+    <div id="admin-tab-search" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Search Laundry Records</h2>
+        <div class="form-group">
+          <label for="adminSearchInput" class="form-label">Search by Name, Room, Laundry ID, or Date</label>
+          <input id="adminSearchInput" type="search" class="form-input" placeholder="Type name, room, ID, or date..." />
+        </div>
+      </div>
+      <div id="adminSearchResults"></div>
+    </div>
+
+    <!-- Tab: Reports -->
+    <div id="admin-tab-reports" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Monthly Laundry Reports</h2>
+        <div class="form-group">
+          <label for="adminMonthSelect" class="form-label">Select Month</label>
+          <select id="adminMonthSelect" class="form-input"></select>
+        </div>
+
+        <div class="stats-grid-2">
+          <div class="stat-card"><div class="stat-label">Month Requests</div><div id="repRequests" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Month Clothes</div><div id="repClothes" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Completed</div><div id="repCompleted" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Pending</div><div id="repPending" class="stat-value">0</div></div>
+        </div>
+
+        <div class="compact-banner mt-12">
+          <span>Active Students (Selected Period)</span>
+          <strong id="repStudents">0</strong>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3 class="section-heading">Room-wise Usage</h3>
+        <div id="roomUsageChart" class="bar-chart-list"></div>
+      </div>
+
+      <div class="card-panel">
+        <h3 class="section-heading">Student-wise Records</h3>
+        <div id="studentWiseList"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Profile & Data Management -->
+    <div id="admin-tab-profile" class="tab-view">
+      <div class="card-panel">
+        <h2 class="section-heading">Admin Profile</h2>
+        <div class="profile-rows">
+          <div class="profile-row"><span>Admin Name</span><strong id="admProfName">—</strong></div>
+          <div class="profile-row"><span>Mobile Number</span><strong id="admProfMobile">—</strong></div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3 class="section-heading">🔐 Change Password</h3>
+        <form id="adminChangePassForm" novalidate>
+          <div class="form-group">
+            <label for="adminCurPass" class="form-label">Current Password</label>
+            <input id="adminCurPass" type="text" class="form-input uppercase-pass" placeholder="Enter current password" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="adminNewPass" class="form-label">New Password</label>
+            <input id="adminNewPass" type="text" class="form-input uppercase-pass" placeholder="Enter new password" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="adminConfirmPass" class="form-label">Confirm Password</label>
+            <input id="adminConfirmPass" type="text" class="form-input uppercase-pass" placeholder="Confirm new password" autocomplete="off" />
+          </div>
+          <div id="adminPassFeedback" class="feedback-msg hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Change Admin Password</button>
+        </form>
+      </div>
+
+      <div class="card-panel danger-panel">
+        <h3 class="section-heading">🗑️ Data Management</h3>
+        <p class="helper-text">Clear saved prototype data from this device.</p>
+        <button type="button" id="openResetModalBtn" class="btn btn-danger btn-block">🗑️ Reset Stored Data</button>
+      </div>
+
+      <button type="button" class="btn btn-outline-light btn-block logout-btn">Logout</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Admin Navigation">
+      <button type="button" class="nav-item active" data-admin-nav="dashboard"><span>📊</span><small>Dashboard</small></button>
+      <button type="button" class="nav-item" data-admin-nav="search"><span>🔎</span><small>Search</small></button>
+      <button type="button" class="nav-item" data-admin-nav="reports"><span>📈</span><small>Reports</small></button>
+      <button type="button" class="nav-item" data-admin-nav="profile"><span>⚙️</span><small>Profile</small></button>
+    </nav>
+  </main>
+
+  <script src="js/shared.js"></script>
+  <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

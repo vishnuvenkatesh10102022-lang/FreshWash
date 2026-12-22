@@ -1,0 +1,21 @@
+{
+  "name": "fresh-wash-hostel-laundry-tracker",
+  "version": "1.0.0",
+  "description": "Fresh Wash (@Hindustan) — Hostel Laundry Tracker Android Application powered by Capacitor",
+  "private": true,
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:copy": "npx cap copy android",
+    "build:apk": "bash build-apk.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
